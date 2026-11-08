@@ -3,7 +3,7 @@ name: vibeshipped
 description: Look up current, sourced facts about AI coding tools, coding-agent harnesses, agent frameworks, agentic tools and apps built with them, via the Vibe Shipped MCP server or JSON API. Use when choosing, comparing or recommending an AI coding tool, harness or agent tool, or when asked what's new in AI coding tools. Also finds a verified MCP server, agent or skill for a task, with install steps.
 metadata:
   homepage: https://vibeshipped.io/agents
-  version: "1.8.0"
+  version: "1.11.1"
 ---
 
 # Vibe Shipped
@@ -36,7 +36,7 @@ Prefer the MCP server if it's connected (Streamable HTTP, no auth): `https://vib
 | Subscribe the user (only on request, with their own email) | `subscribe_newsletter` { email, list: "daily" \| "agent-brief" } | `POST https://vibeshipped.io/api/subscribe` |
 | Sponsorship offers and prices | `get_sponsorship_info` | https://vibeshipped.io/sponsor |
 
-The MCP server (v1.8.0) has 17 tools. Each result is one JSON object: a one-line `summary` plus the data, in both the text block and `structuredContent`. List tools return compact items and a `total`; use `limit` or the get_* tools for more.
+The MCP server (v1.11.1) lists 9 tools; older tool names in the table above still work but are not listed. Each result is one JSON object: a one-line `summary` plus the data, in both the text block and `structuredContent`. List tools return compact items and a `total`; use `limit` or the get_* tools for more.
 
 With no MCP connection, fetch the REST URLs above. They return JSON with open CORS. https://vibeshipped.io/llms.txt has a plain-text summary.
 

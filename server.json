@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.sorindecu/vibeshipped",
   "title": "Vibe Shipped",
-  "description": "Sourced directory of real apps built with AI coding tools, plus build tools, harnesses, what is new.",
-  "version": "1.11.0",
+  "description": "Find the right AI tool or MCP connector for a task; sourced directory of real AI-built apps.",
+  "version": "1.11.1",
   "websiteUrl": "https://vibeshipped.io",
   "remotes": [
     {

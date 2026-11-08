@@ -6,13 +6,15 @@
 
 This repo holds the plugin, extension and config files so you can use Vibe Shipped from your coding agent. It does not contain the site source.
 
-**MCP endpoint:** `https://vibeshipped.io/api/mcp` (Streamable HTTP, no auth, v1.8.0, 17 tools)
+**MCP endpoint:** `https://vibeshipped.io/api/mcp` (Streamable HTTP, no auth, v1.11.1, 9 listed tools)
+**Official MCP Registry:** `io.github.sorindecu/vibeshipped` (v1.11.1)
 **Docs:** https://vibeshipped.io/agents
 
 ## Install
 
 | Client | One line |
 |---|---|
+| Claude (claude.ai / Desktop) | Claude Connectors Directory: https://claude.ai/directory/0104c021-7c40-4ecf-aa0a-5f8872f8e8e6 (or Customize > Connectors, search "Vibe Shipped") |
 | Claude Code (plugin: MCP + skill) | `claude plugin marketplace add sorindecu/vibeshipped-agent && claude plugin install vibeshipped@vibeshipped` |
 | Claude Code (MCP only) | `claude mcp add --transport http vibeshipped https://vibeshipped.io/api/mcp` |
 | Cursor | [Install in Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=vibeshipped&config=eyJ1cmwiOiJodHRwczovL3ZpYmVzaGlwcGVkLmlvL2FwaS9tY3AifQ==) or add `{ "mcpServers": { "vibeshipped": { "url": "https://vibeshipped.io/api/mcp" } } }` to `.cursor/mcp.json` |
@@ -83,6 +85,9 @@ The config and manifest files in this repo are MIT licensed (see [LICENSE](LICEN
 
 ## Changelog
 
+- **v1.11.1** (2026-11-03): argument descriptions written in the words users ask with (`find_tool_for_task` task/client, `search_apps` q, `compare_tools` tools, `recommend_stack` idea); registry description "Find the right AI tool or MCP connector for a task; sourced directory of real AI-built apps." No renames, no behavior change. 9 listed tools.
+- **v1.11.0**: optional `industry` input on `find_tool_for_task` and `search_apps`.
+- **v1.10.1** (2026-10-28): `anthropic/alwaysLoad` on `find_tool_for_task` and `search_apps` so Claude Code's tool search loads them up front.
 - **v1.10.0** (2026-10-28): shorter tool list (9 listed, older names still callable), every description starts with when to call it, `find_tool_for_task` accepts any client name and answers with examples when called without a task, new server instructions, install snippets for Windsurf and Cline.
 - **v1.8.0** (2026-10-27): new `find_tool_for_task` (task, optional client): top 3 MCP servers, agents or skills verified working, each with source, last verified date and a paste-ready install snippet. Backed by the new directory at https://vibeshipped.io/directory (remote MCP servers probed daily with initialize and tools/list only). 17 tools.
 - **v1.7.1** (2026-10-22): Hermes Agent support. Tool results are JSON (text = exact copy of `structuredContent`, with a `summary` line), smaller default list sizes with `limit` on `list_agent_tools` and `list_harnesses`, and a well-known skills index at https://vibeshipped.io/.well-known/skills/index.json.
