@@ -1,7 +1,7 @@
 {
   "name": "vibeshipped",
-  "version": "1.5.0",
-  "description": "Sourced, dated facts about AI coding tools, agent harnesses and real apps built with them, via the Vibe Shipped MCP server (no auth).",
+  "version": "1.11.1",
+  "description": "Find the right AI tool or MCP connector for a task; sourced directory of real AI-built apps.",
   "author": {
     "name": "Vibe Shipped",
     "url": "https://vibeshipped.io"
@@ -10,9 +10,10 @@
   "license": "MIT",
   "keywords": [
     "mcp",
+    "mcp-directory",
+    "find-tool",
     "ai-coding-tools",
     "vibe-coding",
-    "directory",
     "harnesses"
   ],
   "repository": "https://github.com/sorindecu/vibeshipped-agent"

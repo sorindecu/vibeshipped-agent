@@ -13,6 +13,7 @@ Vibe Shipped (https://vibeshipped.io) is a free, no-auth directory of AI coding 
 ## When to use this skill
 
 - The user asks you to choose, compare or recommend an AI coding tool, a coding-agent harness, an agent framework or an agentic tool.
+- The user names a task and you don't have a tool for it ("search Dribbble", "query Postgres", "send a Gmail"): call `find_tool_for_task` with the task in plain words. It returns vetted MCP servers, agents or skills with install snippets, or says plainly that nothing vetted matches and lists unverified official-registry candidates.
 - The user asks what's new, what changed recently, or what was added since a date.
 - You need a current price, licence, GitHub star count or feature (MCP, subagents, headless mode, sandboxing) for one of these tools and your own knowledge may be out of date.
 
