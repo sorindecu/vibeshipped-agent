@@ -1,9 +1,9 @@
 ---
 name: vibeshipped
-description: Look up current, sourced facts about AI coding tools, coding-agent harnesses, agent frameworks, agentic tools and apps built with them, via the Vibe Shipped MCP server or JSON API. Use when choosing, comparing or recommending an AI coding tool, harness or agent tool, or when asked what's new in AI coding tools. Also finds a verified MCP server, agent or skill for a task, with install steps.
+description: Find a verified MCP server, agent or skill for any task, with install steps: use when the user needs a tool you don't have (e.g. query Postgres, automate a browser, send email, accept payments). Also gives current, sourced facts on AI coding tools, coding-agent harnesses and agent frameworks: use when choosing, comparing or recommending one, or when asked what's new in AI coding tools.
 metadata:
   homepage: https://vibeshipped.io/agents
-  version: "1.11.1"
+  version: "1.12.1"
 ---
 
 # Vibe Shipped
@@ -25,19 +25,18 @@ Prefer the MCP server if it's connected (Streamable HTTP, no auth): `https://vib
 
 | Need | MCP tool | REST equivalent |
 | --- | --- | --- |
-| What's new since a date | `whats_new` { since: "YYYY-MM-DD", type: "app" \| "tool" \| "agent-tool" \| "harness", limit } | `GET https://vibeshipped.io/api/changes?since=YYYY-MM-DD&type=harness` |
-| Coding-agent harnesses and frameworks | `list_harnesses`, `get_harness` | `GET https://vibeshipped.io/api/harnesses`, `/api/harnesses/{slug}` |
-| Agentic tools by category | `list_agent_tools` | `GET https://vibeshipped.io/api/agent-tools` |
-| AI build tools, pricing and stats | `list_tools`, `get_tool`, `compare_tools` (2-4 tools or harnesses), `top_tools` | `GET https://vibeshipped.io/api/tools` |
-| Which tool or harness to build an idea with | `recommend_stack` { idea, budget_usd_month, platform: "web" | "mobile", experience, preferred_harness } | n/a |
-| Apps built with AI | `search_apps`, `get_app`, `latest_apps`, `get_vibe50` | `GET https://vibeshipped.io/api/apps?q=...&tool=cursor` |
-| Whole directory as a file | n/a | `GET https://vibeshipped.io/data/apps.json` or `/data/apps.csv` (CC BY 4.0) |
 | A verified MCP server, agent or skill for a task, with install snippet | `find_tool_for_task` { task, client: "claude" | "cursor" | "chatgpt" | "hermes" } | `POST https://vibeshipped.io/api/v1/directory/find` |
+| Which MCP servers are most reliable, biggest, or best for a job such as Postgres, payments, browser or GitHub | `get_tool_trends` { section } | n/a |
+| Which tool or harness to build an idea with | `recommend_stack` { idea, budget_usd_month, platform: "web" | "mobile", experience, preferred_harness } | n/a |
+| Compare AI coding tools, app builders or harnesses | `compare_tools` (2-4 tools or harnesses) | n/a |
+| Current pricing or facts for one AI coding tool or agent harness | `get_tool` { slug } | `GET https://vibeshipped.io/api/tools`, `GET https://vibeshipped.io/api/harnesses/{slug}` |
+| Apps built with AI | `search_apps`, `get_app` | `GET https://vibeshipped.io/api/apps?q=...&tool=cursor` |
+| What's new since a date | `whats_new` { since: "YYYY-MM-DD", type: "app" | "tool" | "agent-tool" | "harness", limit } | `GET https://vibeshipped.io/api/changes?since=YYYY-MM-DD&type=harness` |
 | Submit an app | `submit_app` | `POST https://vibeshipped.io/api/submit` |
-| Subscribe the user (only on request, with their own email) | `subscribe_newsletter` { email, list: "daily" \| "agent-brief" } | `POST https://vibeshipped.io/api/subscribe` |
-| Sponsorship offers and prices | `get_sponsorship_info` | https://vibeshipped.io/sponsor |
+| Full lists of harnesses, agent tools or AI build tools | n/a (use `get_tool` or `compare_tools` over MCP) | `GET https://vibeshipped.io/api/harnesses`, `GET https://vibeshipped.io/api/agent-tools`, `GET https://vibeshipped.io/api/tools` |
+| Whole directory as a file | n/a | `GET https://vibeshipped.io/data/apps.json` or `/data/apps.csv` (CC BY 4.0) |
 
-The MCP server (v1.11.1) lists 9 tools; older tool names in the table above still work but are not listed. Each result is one JSON object: a one-line `summary` plus the data, in both the text block and `structuredContent`. List tools return compact items and a `total`; use `limit` or the get_* tools for more.
+The MCP server (v1.12.1) lists 9 tools: find_tool_for_task, get_tool_trends, recommend_stack, compare_tools, get_tool, search_apps, get_app, whats_new and submit_app. Older unlisted tool names still work if called by name, but prefer the 9 listed tools. Each result is one JSON object: a one-line `summary` plus the data, in both the text block and `structuredContent`. List tools return compact items and a `total`; use `limit` or the get_* tools for more.
 
 With no MCP connection, fetch the REST URLs above. They return JSON with open CORS. https://vibeshipped.io/llms.txt has a plain-text summary.
 
@@ -69,7 +68,9 @@ Tools appear as `mcp_vibeshipped_<tool>`, for example `mcp_vibeshipped_whats_new
 
 ## Examples
 
-- "What coding agents support MCP and run headless?" → `list_harnesses` { mcp: true }, then filter on `features.headless` and cite each harness page.
+- "Which MCP servers are the most reliable for Postgres?" → `get_tool_trends` {}, then `find_tool_for_task` { task: "query Postgres" } and cite each source.
+
+- "What coding agents support MCP and run headless?" → `GET https://vibeshipped.io/api/harnesses`, then filter on MCP support and `features.headless`, and cite each harness page. For one named harness, call `get_tool` { slug }.
 - "What's new in AI coding tools this week?" → `whats_new` { since: <7 days ago> }, then group the results by type and link each item.
-- "Cursor or Claude Code for a solo founder?" → `compare_tools` { tools: ["cursor", "claude-code"] } plus `get_harness` { slug: "claude-code" }, then cite the pricing date.
+- "Cursor or Claude Code for a solo founder?" → `compare_tools` { tools: ["cursor", "claude-code"] } plus `get_tool` { slug: "claude-code" }, then cite the pricing date.
 - "What should I build my habit-tracker iOS app with? I'm a beginner, $25/mo budget." → `recommend_stack` { idea, platform: "mobile", experience: "beginner", budget_usd_month: 25 }, then show the score breakdown, pricing dates and example apps.
