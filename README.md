@@ -6,7 +6,7 @@
 
 This repo holds the plugin, extension and config files so you can use Vibe Shipped from your coding agent. It does not contain the site source.
 
-**MCP endpoint:** `https://vibeshipped.io/api/mcp` (Streamable HTTP, no auth, v1.11.1, 9 listed tools)
+**MCP endpoint:** `https://vibeshipped.io/api/mcp` (Streamable HTTP, no auth, v1.14.0, 10 listed tools, 5 resources, 2 prompts)
 **Official MCP Registry:** `io.github.sorindecu/vibeshipped` (v1.11.1)
 **Docs:** https://vibeshipped.io/agents
 
@@ -27,6 +27,59 @@ This repo holds the plugin, extension and config files so you can use Vibe Shipp
 | Cline | add `{ "mcpServers": { "vibeshipped": { "type": "streamableHttp", "url": "https://vibeshipped.io/api/mcp" } } }` to `cline_mcp_settings.json` |
 
 Inside Claude Code you can also run `/plugin marketplace add sorindecu/vibeshipped-agent` then `/plugin install vibeshipped@vibeshipped`.
+
+## MCP Context-Tax Auditor
+
+See how many context tokens your MCP servers load before prompt #1, with an A-F grade: [vibeshipped.io/audit](https://vibeshipped.io/audit). Benchmark data: [vibeshipped.io/directory/token-cost](https://vibeshipped.io/directory/token-cost) (Markdown: [token-cost.md](https://vibeshipped.io/directory/token-cost.md)). Lists: [no-auth MCP servers](https://vibeshipped.io/directory/mcp-servers/no-auth), [lightest MCP servers](https://vibeshipped.io/directory/mcp-servers/lightest).
+
+From a terminal or an agent, no auth or key:
+
+```bash
+curl -sS -X POST https://vibeshipped.io/api/audit -H "Content-Type: application/json" --data-binary @mcp.json
+```
+
+Add `?format=json` for JSON output. Over MCP, call `audit_mcp_config`.
+
+## MCP Context-Tax PR Audit GitHub Action
+
+Audit the MCP config in your repository on every pull request. The action sends `mcp.json`, `.mcp.json` and/or `.cursor/mcp.json` to `https://vibeshipped.io/api/audit`, writes the report to the job summary, and posts or updates one PR comment (repeat runs edit the same comment). It uses only bash and curl: no npm or Python install.
+
+```yaml
+name: MCP Context-Tax Audit
+on: [pull_request]
+permissions:
+  contents: read
+  pull-requests: write   # needed to post the PR comment
+jobs:
+  mcp-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: sorindecu/vibeshipped-agent@main
+        id: mcp-audit
+        with:
+          # config-path: mcp.json          # default: audits mcp.json, .mcp.json and .cursor/mcp.json if present; or e.g. "mcp.json, .cursor/mcp.json"
+          max-tokens: '15000'              # optional budget
+          fail-on-exceed: 'false'          # 'true' fails the check when the budget is exceeded
+          # post-comment: 'true'           # default on pull_request events
+      - run: echo "Grade ${{ steps.mcp-audit.outputs.grade }}, ~${{ steps.mcp-audit.outputs.estimated-tokens }} tokens"
+```
+
+| Input | Default | Description |
+|---|---|---|
+| `config-path` | `mcp.json` | A path, or comma-separated paths. With the default, every standard config that exists (`mcp.json`, `.mcp.json`, `.cursor/mcp.json`) is audited. An explicit path that does not exist fails the step. JSONC comments and trailing commas are tolerated. |
+| `max-tokens` | *(none)* | Optional estimated-token budget. Exceeding it adds a warning. |
+| `fail-on-exceed` | `'false'` | `'true'` fails the step when estimated tokens exceed `max-tokens`. |
+| `post-comment` | `'true'` | Post or update a PR comment on `pull_request` events when a token is available. |
+| `github-token` | `${{ github.token }}` | Token for the PR comment. |
+
+| Output | Description |
+|---|---|
+| `grade` | A-F context-budget grade, or `n/a` if no configured server has a measurement. With several config files: `path: grade; path: grade`. |
+| `estimated-tokens` | Sum of estimated tools/list tokens across measured servers (and across config files). |
+| `report` | The plain-text audit report. |
+
+If no MCP config is found, the action writes a note to the summary and passes. If the audit API returns an error, the step fails. Comment failures (for example read-only tokens on pull requests from forks) only add a warning. Grades: A <= 5,000; B <= 15,000; C <= 30,000; D <= 60,000; F > 60,000 estimated tokens. Servers that need sign-in usually cannot be measured anonymously, so a total can be a lower bound. Implementation: [`action.yml`](action.yml) and [`scripts/mcp-audit.sh`](scripts/mcp-audit.sh).
 
 ## Hermes Agent
 
@@ -51,11 +104,22 @@ hermes skills install well-known:https://vibeshipped.io/.well-known/skills/vibes
 
 Results come back as JSON: the text block is an exact copy of `structuredContent`, with a one-line `summary` first, so Hermes keeps one copy instead of two.
 
-## Tools (9 listed)
+## Tools (10 listed, v1.14.0)
 
 Start with `find_tool_for_task` {"task":"query a Postgres database"}: top 3 verified, installable MCP servers, agents or skills in about 3 KB.
 
-Read-only: `find_tool_for_task`, `recommend_stack`, `compare_tools`, `get_tool`, `get_tool_trends`, `search_apps`, `whats_new`, `get_app`. Write (only on the user's request): `submit_app`. Older tool names (`list_tools`, `top_tools`, `get_vibe50`, `list_agent_tools`, `list_harnesses`, `get_harness`, `latest_apps`, `subscribe_newsletter`, `get_sponsorship_info`) still work but are no longer listed.
+Read-only: `find_tool_for_task`, `audit_mcp_config`, `recommend_stack`, `compare_tools`, `get_tool`, `get_tool_trends`, `search_apps`, `whats_new`, `get_app`. Write (only on the user's request): `submit_app`.
+
+- `audit_mcp_config` { config } or { servers }: audits an mcp.json or MCP server list for context-token cost (tools/list), sign-in needs, failing servers and schema drift, with an A-F context-budget grade and lighter no-auth alternatives.
+- `find_tool_for_task`, `compare_tools` and `get_tool` include `estimated_tokens`, `tool_count`, `schema_drifted` and `auth_required` for listed MCP servers; `find_tool_for_task` accepts `no_auth_only` and `max_tokens` filters. `get_tool` and `compare_tools` accept bare service names such as `notion` or `stripe`.
+
+**Resources (5):** `vibeshipped://token-cost/lightest`, `vibeshipped://token-cost/heaviest`, `vibeshipped://reports/latest`, `skill://vibeshipped/SKILL.md`, `ui://vibeshipped/results.html`.
+
+**Prompts (2):** `audit-my-mcp-stack` (optional `config`), `find-lightest-mcp` (required `task`, optional `max_tokens`).
+
+Server card: https://vibeshipped.io/.well-known/mcp/server-card.json
+
+Older tool names (`list_tools`, `top_tools`, `get_vibe50`, `list_agent_tools`, `list_harnesses`, `get_harness`, `latest_apps`, `subscribe_newsletter`, `get_sponsorship_info`) still work but are no longer listed.
 
 A2A agent card: https://vibeshipped.io/.well-known/agent-card.json
 
@@ -68,6 +132,7 @@ Writes: `submit_app` (adds an app to a review queue) and `subscribe_newsletter` 
 | `.claude-plugin/marketplace.json`, `.claude-plugin/plugin.json` | Claude Code plugin marketplace + plugin |
 | `.mcp.json` | MCP server for the Claude Code plugin and Cursor directory |
 | `skills/vibeshipped/SKILL.md` | Agent skill (Claude Code, Cursor) |
+| `action.yml`, `scripts/mcp-audit.sh` | MCP Context-Tax PR Audit GitHub Action |
 | `gemini-extension.json`, `GEMINI.md` | Gemini CLI extension |
 | `goose/goose-extension.yaml` | goose config snippet |
 | `vscode/mcp.json` | VS Code workspace MCP config |
@@ -85,6 +150,9 @@ The config and manifest files in this repo are MIT licensed (see [LICENSE](LICEN
 
 ## Changelog
 
+- **v1.14.0**: relevance and error-recovery update; `get_tool` and `compare_tools` resolve bare service names; `outputSchema` on core tools; shorter server instructions. 10 listed tools.
+- **v1.13.0**: new `audit_mcp_config` (context-token cost, sign-in, failing servers, schema drift, A-F grade, lighter alternatives); `estimated_tokens`, `tool_count`, `schema_drifted` and `auth_required` on MCP server results; MCP resources and prompts. 10 listed tools.
+- **v1.12.1**: skill file synced with https://vibeshipped.io/SKILL.md (9 listed tools).
 - **v1.11.1** (2026-11-03): argument descriptions written in the words users ask with (`find_tool_for_task` task/client, `search_apps` q, `compare_tools` tools, `recommend_stack` idea); registry description "Find the right AI tool or MCP connector for a task; sourced directory of real AI-built apps." No renames, no behavior change. 9 listed tools.
 - **v1.11.0**: optional `industry` input on `find_tool_for_task` and `search_apps`.
 - **v1.10.1** (2026-10-28): `anthropic/alwaysLoad` on `find_tool_for_task` and `search_apps` so Claude Code's tool search loads them up front.

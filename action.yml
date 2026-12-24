@@ -1,0 +1,66 @@
+name: MCP Context-Tax PR Audit
+description: >-
+  Audit the MCP servers in your repo's mcp.json with the free Vibe Shipped MCP Context-Tax Auditor:
+  estimated context tokens loaded before prompt #1 (tools/list), an A-F grade, sign-in and failing
+  servers, and lighter no-auth alternatives. Writes the report to the job summary and, on pull requests,
+  posts or updates a single PR comment. Zero dependencies: bash + curl only.
+author: Vibe Shipped
+branding:
+  icon: activity
+  color: purple
+
+inputs:
+  config-path:
+    description: >-
+      Path to an MCP config file, or comma-separated paths. The default (mcp.json) audits every
+      standard config that exists: mcp.json, .mcp.json and .cursor/mcp.json. If you set a path
+      explicitly and it does not exist, the step fails.
+    required: false
+    default: mcp.json
+  max-tokens:
+    description: >-
+      Optional estimated-token budget (sum across the audited config files). Exceeding it adds a
+      warning; the check fails only if fail-on-exceed is 'true'.
+    required: false
+    default: ''
+  fail-on-exceed:
+    description: "'true' to fail the step when estimated tokens exceed max-tokens. Default 'false'."
+    required: false
+    default: 'false'
+  post-comment:
+    description: >-
+      'true' to post or update a PR comment on pull_request events when a token is available.
+      Repeat runs update the same comment (found by a hidden marker). Default 'true'.
+    required: false
+    default: 'true'
+  github-token:
+    description: >-
+      Token used to comment on the pull request. Defaults to the workflow's GITHUB_TOKEN; the job
+      needs 'pull-requests: write'.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  grade:
+    description: "A-F context-budget grade (A <= 5,000; B <= 15,000; C <= 30,000; D <= 60,000; F > 60,000 estimated tokens). 'n/a' if no server was measured. With several config files: 'path: grade; path: grade'."
+    value: ${{ steps.audit.outputs.grade }}
+  estimated-tokens:
+    description: Sum of estimated tools/list context tokens across measured servers (and across config files).
+    value: ${{ steps.audit.outputs.estimated-tokens }}
+  report:
+    description: The plain-text audit report from https://vibeshipped.io/api/audit.
+    value: ${{ steps.audit.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Audit MCP config
+      id: audit
+      shell: bash
+      env:
+        INPUT_CONFIG_PATH: ${{ inputs.config-path }}
+        INPUT_MAX_TOKENS: ${{ inputs.max-tokens }}
+        INPUT_FAIL_ON_EXCEED: ${{ inputs.fail-on-exceed }}
+        INPUT_POST_COMMENT: ${{ inputs.post-comment }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/mcp-audit.sh"
