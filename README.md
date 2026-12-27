@@ -28,6 +28,30 @@ This repo holds the plugin, extension and config files so you can use Vibe Shipp
 
 Inside Claude Code you can also run `/plugin marketplace add sorindecu/vibeshipped-agent` then `/plugin install vibeshipped@vibeshipped`.
 
+## CLI (`npx vibeshipped`)
+
+Zero-install Node.js (>=18) CLI for the same live APIs. No runtime dependencies.
+
+```bash
+npx vibeshipped --help
+npx vibeshipped audit
+npx vibeshipped reliability --sort fastest --limit 10
+npx vibeshipped find "query a Postgres database"
+npx vibeshipped info vibeshipped
+```
+
+Also runnable from this repo: `npx github:sorindecu/vibeshipped-agent audit`.
+
+`audit` auto-discovers `.mcp.json`, `.cursor/mcp.json`, `mcp.json`, and the OS-standard `claude_desktop_config.json`. Use `--json` or `--markdown` for machine-readable reports, `--probe` to live-probe unmatched public hosts, and `--base-url` to point at another origin.
+
+CI / pre-commit:
+
+```bash
+npx vibeshipped audit --fail-under 70 --fail-on-cliff
+```
+
+`--fail-under <score>` exits 1 when the live Deferred-Search Readiness score is below the threshold. `--fail-on-cliff` exits 1 when the API reports the 50-tool cliff.
+
 ## MCP Context-Tax Auditor
 
 See how many context tokens your MCP servers load before prompt #1, with an A-F grade: [vibeshipped.io/audit](https://vibeshipped.io/audit). Benchmark data: [vibeshipped.io/directory/token-cost](https://vibeshipped.io/directory/token-cost) (Markdown: [token-cost.md](https://vibeshipped.io/directory/token-cost.md)). Lists: [no-auth MCP servers](https://vibeshipped.io/directory/mcp-servers/no-auth), [lightest MCP servers](https://vibeshipped.io/directory/mcp-servers/lightest).
@@ -132,6 +156,7 @@ Writes: `submit_app` (adds an app to a review queue) and `subscribe_newsletter` 
 | `.claude-plugin/marketplace.json`, `.claude-plugin/plugin.json` | Claude Code plugin marketplace + plugin |
 | `.mcp.json` | MCP server for the Claude Code plugin and Cursor directory |
 | `skills/vibeshipped/SKILL.md` | Agent skill (Claude Code, Cursor) |
+| `bin/`, `src/`, `package.json` | `npx vibeshipped` CLI |
 | `action.yml`, `scripts/mcp-audit.sh` | MCP Context-Tax PR Audit GitHub Action |
 | `gemini-extension.json`, `GEMINI.md` | Gemini CLI extension |
 | `goose/goose-extension.yaml` | goose config snippet |

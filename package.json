@@ -1,0 +1,37 @@
+{
+  "name": "vibeshipped",
+  "version": "1.0.0",
+  "description": "Zero-install CLI for Vibe Shipped: audit MCP configs, check reliability, and find remote MCP servers.",
+  "type": "module",
+  "bin": {
+    "vibeshipped": "./bin/vibeshipped.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "cli",
+    "audit",
+    "vibeshipped",
+    "deferred-search"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sorindecu/vibeshipped-agent.git"
+  },
+  "homepage": "https://vibeshipped.io",
+  "bugs": {
+    "url": "https://github.com/sorindecu/vibeshipped-agent/issues"
+  }
+}
